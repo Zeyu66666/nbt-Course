@@ -1,0 +1,22 @@
+{
+  "name": "nbt-course",
+  "version": "1.1.0",
+  "description": "nbt-Course — 本地桌面辅助选课工具（图形界面 + DPAPI 会话加密 + 自动余量监测）",
+  "license": "MIT",
+  "main": "grab.js",
+  "scripts": {
+    "ui": "node grab.js ui",
+    "menu": "node grab.js menu",
+    "login": "node grab.js login",
+    "list": "node grab.js list",
+    "start": "node grab.js run",
+    "live": "node grab.js run --live",
+    "all": "node grab.js run --all",
+    "all:live": "node grab.js run --all --live",
+    "build": "node scripts/build-exe.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}

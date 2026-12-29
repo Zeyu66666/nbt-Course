@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nbt-Course</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 16.5l4.8 4.8L23 11.5' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    window.__JWXT_TOKEN__ = /*__JWXT_TOKEN_VALUE__*/"";
+    if (window.location.search.includes('token=')) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部极简状态栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+            </svg>
+          </span>
+          <span class="brand-title">nbt-Course</span>
+        </div>
+
+        <div class="account-bar">
+          <select id="account-select" class="account-select" aria-label="切换账号"></select>
+          <button id="btn-add-account" class="icon-btn" title="新增账号">+</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="header-schedule-pill" class="pill pill-amber clickable hidden" title="点击修改或取消定时">
+          <span class="pill-dot"></span>
+          <span id="header-schedule-text"></span>
+        </div>
+
+        <div id="header-session-pill" class="pill pill-muted">
+          <span class="pill-dot"></span>
+          <span id="header-session-text">检测中…</span>
+        </div>
+
+        <button id="btn-top-login" class="btn btn-sm btn-outline">登录教务</button>
+        <button id="btn-open-settings" class="btn btn-sm btn-ghost" title="高级设置与维护">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>设置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 异常与安全提醒区（默认隐藏） -->
+    <div id="alert-area" class="alert-area hidden"></div>
+
+    <!-- 主工作区：左侧操作流 + 右侧实时战况 -->
+    <main class="workspace">
+      <!-- 左侧：三步极简操作区 -->
+      <section class="pane-left">
+        <!-- 第 1 步：登录态卡（已就绪时自动收起为紧凑状态条） -->
+        <div id="login-card" class="card login-card"></div>
+
+        <!-- 第 2 步：目标课程清单 -->
+        <div class="card targets-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="step-badge">2</span>
+              <h2>目标课程</h2>
+              <span id="target-count-badge" class="count-badge">0</span>
+            </div>
+            <div class="card-actions">
+              <button id="btn-open-picker" class="btn btn-sm btn-soft">+ 从课表挑选</button>
+              <button id="btn-open-manual" class="btn btn-sm btn-outline">手动填写</button>
+            </div>
+          </div>
+
+          <div id="targets-list" class="targets-list"></div>
+        </div>
+
+        <!-- 第 3 步：底部启动控制条 -->
+        <div class="card control-dock">
+          <div class="control-meta-row">
+            <button id="btn-schedule" class="meta-chip" title="设置定时开始与定时自动结束">
+              <span class="meta-chip-icon">⏰</span>
+              <span id="schedule-chip-label">立即开始 · 手动结束（点此设定时）</span>
+            </button>
+
+            <label id="all-accounts-wrap" class="checkbox-inline hidden">
+              <input type="checkbox" id="chk-all-accounts">
+              <span id="all-accounts-label">全部账号并行</span>
+            </label>
+          </div>
+
+          <div class="control-btn-row">
+            <button id="btn-check" class="btn btn-outline btn-lg">先检查一遍（只读）</button>
+            <button id="btn-live-toggle" class="btn btn-primary btn-lg flex-1">开始自动选课</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：实时战况与精简动态 -->
+      <section class="pane-right">
+        <!-- 多账号状态切换条（仅多账号时显示） -->
+        <div id="account-tabs" class="account-tabs hidden"></div>
+
+        <!-- 2x2 核心指标仪表盘 -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">运行状态</div>
+            <div id="metric-status" class="metric-value">待命中</div>
+            <div id="metric-status-sub" class="metric-sub">随时可以开始</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">已监测轮次</div>
+            <div id="metric-cycle" class="metric-value mono">0 轮</div>
+            <div id="metric-cycle-sub" class="metric-sub">尚未启动</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">目标进度</div>
+            <div id="metric-progress" class="metric-value mono">0 / 0</div>
+            <div id="metric-progress-sub" class="metric-sub">已确认 / 总目标</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">频率与额度</div>
+            <div id="metric-quota" class="metric-value mono">1.0s</div>
+            <div id="metric-quota-sub" class="metric-sub">每 15 分钟上限 900 次</div>
+          </div>
+        </div>
+
+        <!-- 实时动态流 -->
+        <div class="card log-card">
+          <div class="card-header compact">
+            <div class="card-title-group">
+              <h3>实时动态</h3>
+              <div class="segmented" role="tablist">
+                <button id="log-filter-all" class="seg-btn active" data-filter="all">全部</button>
+                <button id="log-filter-key" class="seg-btn" data-filter="key">仅关键</button>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button id="btn-copy-logs" class="btn btn-xs btn-ghost">复制日志</button>
+              <button id="btn-clear-logs" class="btn btn-xs btn-ghost">清屏</button>
+            </div>
+          </div>
+
+          <div id="log-feed" class="log-feed"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 弹窗 1：从可选课表挑选 -->
+  <div id="modal-picker" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <div>
+          <h3>从可选课表挑选目标</h3>
+          <p id="picker-subtitle" class="modal-sub">点开课程查看实时教学班与余量，一键加入目标清单</p>
+        </div>
+        <button class="icon-close" data-close="modal-picker" aria-label="关闭">&times;</button>
+      </div>
+      <div class="picker-toolbar">
+        <input id="picker-search" type="search" class="input flex-1" placeholder="搜课程名/课程号，或搜教师（如 网络教师）按回车/自动查教务全库…">
+        <button id="btn-picker-search" class="btn btn-soft" title="按教师姓名、工号、教室或课名在教务服务端检索">搜教师/全库</button>
+        <button id="btn-picker-refresh" class="btn btn-outline">刷新全部</button>
+      </div>
+      <div id="picker-category-bar" class="picker-category-bar hidden"></div>
+      <div id="picker-search-banner" class="picker-search-banner hidden"></div>
+      <div id="picker-body" class="picker-body"></div>
+      <div class="modal-footer">
+        <span id="picker-footer-info" class="muted-text"></span>
+        <button class="btn btn-primary" data-close="modal-picker">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：手动添加 / 编辑目标 -->
+  <div id="modal-target" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-target-title">手动添加目标课程</h3>
+          <p class="modal-sub">至少填写一项即可；不知道课程号可只填课程名关键词</p>
+        </div>
+        <button class="icon-close" data-close="modal-target" aria-label="关闭">&times;</button>
+      </div>
+      <form id="form-target" class="modal-body form-stack">
+        <div class="form-grid-2">
+          <label class="field">
+            <span>课程号 (kch)</span>
+            <input id="tf-kch" class="input mono" placeholder="如 10010001">
+          </label>
+          <label class="field">
+            <span>课程名关键词 (kw)</span>
+            <input id="tf-kw" class="input" placeholder="如 艺术概论">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>教师姓名或工号</span>
+            <input id="tf-teacher" class="input" placeholder="如 张老师 或 00123">
+          </label>
+          <label class="field">
+            <span>教学班名称</span>
+            <input id="tf-jxbmc" class="input" placeholder="如 10010001-01">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>教学班 ID (jxb_id，精确锁定单一教学班)</span>
+            <input id="tf-jxb" class="input mono" placeholder="32位ID，推荐用“从课表挑选”自动填">
+          </label>
+          <label class="field">
+            <span>所属选课分类（可选）</span>
+            <select id="tf-kklx" class="input"></select>
+          </label>
+        </div>
+
+        <details class="advanced-fold">
+          <summary>高级选项（优先级 / 互斥组 / 年级代码）</summary>
+          <div class="form-grid-3 fold-content">
+            <label class="field">
+              <span>优先级</span>
+              <input id="tf-priority" type="number" class="input mono" placeholder="0（越大越先）">
+            </label>
+            <label class="field">
+              <span>互斥组</span>
+              <input id="tf-group" class="input" placeholder="同组选上一门即停">
+            </label>
+            <label class="field">
+              <span>年级代码</span>
+              <input id="tf-njdm" class="input mono" placeholder="如 2024">
+            </label>
+          </div>
+          <p class="field-hint">互斥组需同时填写课程号或教学班 ID；同字段多个备选值可用逗号分隔。</p>
+        </details>
+
+        <div class="modal-footer flush">
+          <button type="button" class="btn btn-ghost" data-close="modal-target">取消</button>
+          <button type="submit" class="btn btn-primary">保存目标</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：开始自动选课确认 -->
+  <div id="modal-confirm-live" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3>确认开始自动选课</h3>
+          <p class="modal-sub">将持续监测目标余量，发现可用名额时尝试真实选课</p>
+        </div>
+        <button class="icon-close" data-close="modal-confirm-live" aria-label="关闭">&times;</button>
+      </div>
+      <div id="confirm-live-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="modal-confirm-live">取消</button>
+        <button id="btn-confirm-live-go" class="btn btn-primary">确认开始选课</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 4：定时开始与定时结束选择器 -->
+  <div id="modal-schedule" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3>定时开始与结束</h3>
+          <p class="modal-sub">不设开始则立即执行；不设结束则一直运行到选上或手动停止</p>
+        </div>
+        <button class="icon-close" data-close="modal-schedule" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body form-stack">
+        <div class="schedule-block">
+          <div class="schedule-block-head">
+            <span class="schedule-block-title">定时开始</span>
+            <div class="schedule-block-right">
+              <span id="sched-start-badge" class="muted-text">立即开始</span>
+              <button type="button" id="btn-clear-start" class="link-btn hidden">清空</button>
+            </div>
+          </div>
+          <input id="schedule-start-input" type="datetime-local" step="1" class="input picker-input mono">
+          <div class="quick-times">
+            <button type="button" class="chip-btn" data-quick-start="next-half">下个半点</button>
+            <button type="button" class="chip-btn" data-quick-start="next-hour">下个整点</button>
+            <button type="button" class="chip-btn" data-quick-start="tomorrow-9">明早 09:00</button>
+            <button type="button" class="chip-btn" data-quick-start="tomorrow-1230">明天 12:30</button>
+          </div>
+        </div>
+
+        <div class="schedule-block">
+          <div class="schedule-block-head">
+            <span class="schedule-block-title">定时结束（可选）</span>
+            <div class="schedule-block-right">
+              <span id="sched-stop-badge" class="muted-text">一直运行至手动停止</span>
+              <button type="button" id="btn-clear-stop" class="link-btn hidden">清空</button>
+            </div>
+          </div>
+          <input id="schedule-stop-input" type="datetime-local" step="1" class="input picker-input mono">
+          <div class="quick-times">
+            <button type="button" class="chip-btn" data-quick-stop="30m">+30 分钟</button>
+            <button type="button" class="chip-btn" data-quick-stop="1h">+1 小时</button>
+            <button type="button" class="chip-btn" data-quick-stop="2h">+2 小时</button>
+            <button type="button" class="chip-btn" data-quick-stop="none">不设（手动停）</button>
+          </div>
+        </div>
+
+        <p class="field-hint">提示：按本机时间触发；若设了定时开始，保存后请点主界面「开始自动选课」进入倒计时待命。</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-schedule-clear" class="btn btn-ghost text-danger">全部清空</button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" data-close="modal-schedule">取消</button>
+        <button id="btn-schedule-save" class="btn btn-primary">保存定时</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 5：新增账号 -->
+  <div id="modal-account" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3>新增本地账号备注</h3>
+          <p class="modal-sub">仅用于本机区分多个账号（不是学号或密码）</p>
+        </div>
+        <button class="icon-close" data-close="modal-account" aria-label="关闭">&times;</button>
+      </div>
+      <form id="form-account" class="modal-body form-stack">
+        <label class="field">
+          <span>账号备注名（字母、数字、中文、下划线）</span>
+          <input id="new-account-name" class="input" placeholder="如 me、friend1、小号" maxlength="32" required>
+        </label>
+        <div class="modal-footer flush">
+          <button type="button" class="btn btn-ghost" data-close="modal-account">取消</button>
+          <button type="submit" class="btn btn-primary">创建账号</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗 6：处理待核对记录 -->
+  <div id="modal-pending" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3>处理待核对提交记录</h3>
+          <p class="modal-sub">防止超时或异常中断后重复选课的安全保护</p>
+        </div>
+        <button class="icon-close" data-close="modal-pending" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body form-stack">
+        <div id="pending-detail-box" class="info-box"></div>
+        <p class="field-hint">请先登录学校官方教务页面核实上述教学班是否已经选上。确认已处理且需要解除本地锁定时，在下方输入 <strong>CLEAR</strong>（仅解除本地保护，不会退课）：</p>
+        <input id="pending-clear-input" class="input mono" placeholder="输入 CLEAR 确认">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="modal-pending">取消</button>
+        <button id="btn-pending-confirm" class="btn btn-danger">确认解除保护</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧滑出：高级设置与维护抽屉 -->
+  <div id="drawer-settings" class="drawer-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="drawer">
+      <div class="drawer-header">
+        <div>
+          <h3>高级设置与维护</h3>
+          <p id="settings-account-sub" class="modal-sub"></p>
+        </div>
+        <button class="icon-close" data-close="drawer-settings" aria-label="关闭">&times;</button>
+      </div>
+
+      <form id="form-settings" class="drawer-body form-stack">
+        <div class="settings-section">
+          <h4>轮询与防限流节奏</h4>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>持续监测间隔（秒）</span>
+              <input id="st-watch-interval" type="number" min="1" max="3600" step="0.1" class="input mono">
+            </label>
+            <label class="field">
+              <span>满员后等待（秒）</span>
+              <input id="st-wait" type="number" min="1" max="3600" step="1" class="input mono">
+            </label>
+          </div>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>触发限流首次退避（秒）</span>
+              <input id="st-rate-backoff" type="number" min="1" max="3600" step="1" class="input mono">
+            </label>
+            <label class="field">
+              <span>异常网页首次退避（秒）</span>
+              <input id="st-html-backoff" type="number" min="1" max="3600" step="1" class="input mono">
+            </label>
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="st-notify">
+            <span>选课成功或需人工介入时发出提示音</span>
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <h4>选课分类范围（主修 / 通识 / 微专业等）</h4>
+          <div id="st-categories-box" class="category-checks"></div>
+          <p class="field-hint">默认查询学校当前开放的全部分类（如主修课程、通识选修课、微专业等）；如只需某一类可只勾选该分类。</p>
+        </div>
+
+        <div class="settings-section">
+          <h4>当前账号维护</h4>
+          <div id="st-data-dir" class="path-box mono"></div>
+          <div class="maint-actions">
+            <button type="button" id="btn-clear-cache" class="btn btn-sm btn-outline">清除登录会话与课表缓存</button>
+            <button type="button" id="btn-delete-account" class="btn btn-sm btn-outline text-danger">删除当前账号</button>
+          </div>
+        </div>
+
+        <details class="advanced-fold">
+          <summary>开发者 / 底层参数（一般无需修改）</summary>
+          <div class="form-stack fold-content">
+            <label class="field">
+              <span>锁定教务地址（安全只读）</span>
+              <input id="st-origin" class="input mono" readonly>
+            </label>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>选课分类代码（留空自动）</span>
+                <input id="st-kklxdm" class="input mono" placeholder="留空自动沿用选课页">
+              </label>
+              <label class="field">
+                <span>教务选课页功能号</span>
+                <input id="st-gnmkdm" class="input mono" placeholder="默认 N253512">
+              </label>
+            </div>
+            <p class="field-hint">以上两项是教务页面内部的分类/功能编号，默认已自动适配，除非学校改版否则无需修改。</p>
+            <label class="field">
+              <span>自定义 Chrome / Edge 路径（留空自动检测）</span>
+              <input id="st-browser" class="input mono" placeholder="自动查找本机 Chrome 或 Edge">
+            </label>
+          </div>
+        </details>
+
+        <div class="drawer-footer">
+          <span id="settings-version" class="muted-text mono"></span>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-ghost" data-close="drawer-settings">取消</button>
+          <button type="submit" class="btn btn-primary">保存设置</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

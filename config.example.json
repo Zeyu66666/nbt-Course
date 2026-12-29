@@ -1,0 +1,37 @@
+{
+  "origin": "https://jwxt.nbt.edu.cn",
+  "gnmkdm": "N253512",
+  "targets": [
+    {
+      "kch": "",
+      "jxb": "",
+      "kw": "",
+      "jxbmc": "",
+      "teacher": "",
+      "njdm_id": ""
+    }
+  ],
+  "accounts": {},
+  "dryRun": true,
+  "intervalMs": 1500,
+  "kklxdm": "",
+  "pageSize": 100,
+  "maxPages": 50,
+  "noClassCooldownMs": 60000,
+  "cooldownMs": 3000,
+  "errorCooldownMs": 5000,
+  "loginTimeoutMin": 8,
+  "endpoints": {},
+  "browserPath": "",
+  "maxRunMs": 900000,
+  "maxRequests": 300,
+  "requestGapMs": 1500,
+  "startAt": "",
+  "stopAt": "",
+  "watchIntervalMs": 1000,
+  "watchRequestGapMs": 1000,
+  "watchMaxRequests": 900,
+  "watchRateLimitBackoffMs": 300000,
+  "watchHtmlBackoffMs": 60000,
+  "notify": true
+}
